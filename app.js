@@ -1371,6 +1371,74 @@ function viewRelMinor() {
   </div>`;
 }
 
+/* ================= 三指七和弦（根音＋兩個音，三根手指一起按、一起彈） ================= */
+// 四種七和弦（大七、小七、屬七、半減七），各有「根音在 A 弦」「根音在 E 弦」兩種指型，每個只用三個音（不彈五度）。
+// s=弦(0=E,1=A,2=D,3=G) d=相對根音的格數 f=手指(食1 中2 無3 小4；0＝不標，例如封閉指型的第二個音)
+// win=要畫的格數範圍（相對根音那一格）。bar=封閉指型：食指一根橫按住這兩個音。
+const SEV3 = {
+  maj7: { mark: 'Δ7', zh: '大七', cls: 'qM', semi: [0, 4, 11], steps: [0, 2, 6],
+    A: { win: [-2, 1], pts: [{ r: 'R', s: 1, d: 0, f: 2 }, { r: '3', s: 2, d: -1, f: 1 }, { r: '7', s: 3, d: 1, f: 4 }] },
+    E: { win: [-1, 2], pts: [{ r: 'R', s: 0, d: 0, f: 1 }, { r: '7', s: 2, d: 1, f: 2 }, { r: '3', s: 3, d: 1, f: 3 }] } },
+  m7: { mark: 'm7', zh: '小七', cls: 'qm', semi: [0, 3, 10], steps: [0, 2, 6],
+    A: { win: [-2, 1], pts: [{ r: 'R', s: 1, d: 0, f: 2 }, { r: '♭3', s: 2, d: -2, f: 1 }, { r: '♭7', s: 3, d: 0, f: 3 }] },
+    E: { win: [-1, 2], pts: [{ r: 'R', s: 0, d: 0, f: 1 }, { r: '♭7', s: 2, d: 0, f: 2 }, { r: '♭3', s: 3, d: 0, f: 3 }] } },
+  dom7: { zh: '屬七', mark: '7', cls: 'q7', semi: [0, 4, 10], steps: [0, 2, 6],
+    A: { win: [-2, 1], pts: [{ r: 'R', s: 1, d: 0, f: 2 }, { r: '3', s: 2, d: -1, f: 1 }, { r: '♭7', s: 3, d: 0, f: 3 }] },
+    E: { win: [-1, 2], pts: [{ r: 'R', s: 0, d: 0, f: 1 }, { r: '♭7', s: 2, d: 0, f: 2 }, { r: '3', s: 3, d: 1, f: 4 }] } },
+  m7b5: { zh: '半減七', mark: 'm7♭5', cls: 'qd', semi: [0, 6, 10], steps: [0, 4, 6],
+    A: { win: [-2, 1], pts: [{ r: 'R', s: 1, d: 0, f: 1 }, { r: '♭5', s: 2, d: 1, f: 3 }, { r: '♭7', s: 3, d: 0, f: 2 }] },
+    E: { win: [0, 3], bar: true, pts: [{ r: 'R', s: 0, d: 0, f: 1 }, { r: '♭7', s: 2, d: 0, f: 0 }, { r: '♭5', s: 3, d: 3, f: 4 }] } },
+};
+const SEV3_ORDER = ['maj7', 'm7', 'dom7', 'm7b5'];
+// 根音所在的格：A 弦（第 3 格起）、E 弦（第 2 格起），讓整個指型都落在第 1 格以後
+const sev3Fret = (str, pc) => {
+  const open = str === 'A' ? 9 : 4, min = str === 'A' ? 3 : 2;
+  const f = (((pc - open) % 12) + 12) % 12;
+  return f < min ? f + 12 : f;
+};
+function sev3Card(type, str) {
+  const sv = SEV3[type], sh = sv[str], rpc = pcOfName(K.key), rf = sev3Fret(str, rpc);
+  const marks = sh.pts.map(p => ({ s: p.s, f: rf + p.d, cls: ptCls7(p.r), label: p.r, fin: p.f }));
+  const links = sh.bar ? [{ a: { s: 0, f: rf }, b: { s: 2, f: rf }, cls: 'barre' }] : [];
+  const svg = boardSVG({ from: rf + sh.win[0], to: rf + sh.win[1], marks, links, width: 190, right: 46, aria: `${sv.zh}和弦指型（根音在 ${str} 弦）` });
+  return `<div class="shape s3card" data-act="sev3" data-t="${type}" data-s="${str}" data-m="all">
+    <h4><span class="${sv.cls}">${fmtN(K.key)}${sv.mark}</span>${sh.bar ? '　封閉指型' : ''}</h4>
+    ${svg}<div class="small">根音：${str} 弦第 ${rf} 格</div>
+    <div class="row s3btns"><button class="btn" data-act="sev3" data-t="${type}" data-s="${str}" data-m="all">▶ 一起彈</button><button class="btn" data-act="sev3" data-t="${type}" data-s="${str}" data-m="arp">分解</button></div></div>`;
+}
+function viewSev3() {
+  const notes = SEV3_ORDER.map(t => {
+    const sv = SEV3[t];
+    return `<tr><td class="${sv.cls}"><b>${fmtN(K.key)}${sv.mark}</b></td><td>${sv.zh}</td><td class="nt">${sv.semi.map((x, i) => fmtN(spellTone(K.key, sv.steps[i], x))).join(' ')}</td><td class="small nw">${sv.A.pts.map(p => p.r).join(' ')}</td></tr>`;
+  }).join('');
+  return `
+  <h2>三指七和弦</h2>
+  <p class="sub">四種七和弦各用<b>三個音</b>（根音＋兩個關鍵音），<b>三根手指同時按好，三個音同時撥出聲音</b>，不是一個一個分開彈。根音是右上角選的調（目前 ${fmtKey(K.key)}）。</p>
+  <div class="card"><table class="tri"><thead><tr><th>和弦</th><th>類型</th><th>三個音</th><th>音程</th></tr></thead><tbody>${notes}</tbody></table>
+    <p class="small">手指：食＝食指、中＝中指、無＝無名指、小＝小指。圓點裡的字是這個音在和弦裡的角色（R 根音、3 三度、♭3 小三度、♭5 減五度、7 大七度、♭7 小七度）。</p></div>
+  <h3>根音在 A 弦（用 A、D、G 弦）</h3>
+  <div class="shapes s3grid">${SEV3_ORDER.map(t => sev3Card(t, 'A')).join('')}</div>
+  <h3>根音在 E 弦（用 E、D、G 弦）</h3>
+  <div class="shapes s3grid">${SEV3_ORDER.map(t => sev3Card(t, 'E')).join('')}</div>
+  <div class="card"><p class="small" style="margin:0"><b>半減七（E 弦）是封閉指型</b>：食指一根橫著壓住 E 弦和 D 弦的同一格（根音和 ♭7），小指再按 G 弦的 ♭5。A 弦被食指壓著，不撥它。點一下指型就會三個音一起播放，「分解」則由低音到高音依序播放。</p></div>`;
+}
+function playSev3(el) {
+  const sh = SEV3[el.dataset.t][el.dataset.s], rf = sev3Fret(el.dataset.s, pcOfName(K.key));
+  const hz = sh.pts.map(p => fretHz(p.s, rf + p.d)).sort((x, y) => x - y);
+  if (el.dataset.m === 'arp') hz.forEach((h, i) => { tone(h, i * 0.45, 0.9); });
+  else hz.forEach(h => { tone(h, 0, 1.6, 0.2); });
+  const card = el.closest('.s3card');
+  if (!card) return;
+  animClear();
+  card.querySelectorAll('svg .dot').forEach(d => d.classList.remove('hot'));
+  const dots = [...card.querySelectorAll('svg .dot')];
+  const order = sh.pts.map((p, i) => i).sort((x, y) => fretHz(sh.pts[x].s, rf + sh.pts[x].d) - fretHz(sh.pts[y].s, rf + sh.pts[y].d));
+  const fire = i => { const dt = dots[order[i]]; if (dt) { void dt.getBoundingClientRect(); dt.classList.add('hot'); } };
+  if (el.dataset.m === 'arp') order.forEach((_, i) => later(() => fire(i), i * 450));
+  else order.forEach((_, i) => fire(i));
+  later(() => dots.forEach(d => d.classList.remove('hot')), 2400);
+}
+
 /* ================= 腳尖節拍器（beat-foot） ================= */
 // 本體是獨立的 beat-foot.html（來自 github.com/chenricky/beat-foot，只把配色固定成深色），這裡用 iframe 嵌進來。
 function viewFoot() {
@@ -1378,7 +1446,7 @@ function viewFoot() {
   <p class="sub">用腳尖等速上下擺動來練習拍子：腳尖抬起＝起點，正拍踩到底，反拍抬回最高點。按開始後有 4 秒倒數。</p>
   <div class="footframe"><iframe id="footFrame" src="beat-foot.html" title="腳尖節拍器 Beat Foot" allow="autoplay"></iframe></div>`;
 }
-const VIEWS = { foot: viewFoot, relm: viewRelMinor, game: viewGame, dist: viewDist, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
+const VIEWS = { sev3: viewSev3, foot: viewFoot, relm: viewRelMinor, game: viewGame, dist: viewDist, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
 const $ = s => document.querySelector(s);
 
 function render() {
@@ -1435,6 +1503,7 @@ function init() {
         const svg = $('#view .shapes svg.board') || $('#view svg.board');
         if (svg) animateChord(svg);
       }
+      else if (act === 'sev3') playSev3(a);
       else if (act === 'dyad') playDyad(K.degrees[state.deg]);
       else if (act === 'play7') playChord7(K.degrees[state.deg]);
       else if (act === 'gamestart') gameOpenFull();
