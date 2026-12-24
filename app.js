@@ -1409,7 +1409,7 @@ function sev3Card(type, str) {
 function viewSev3() {
   const notes = SEV3_ORDER.map(t => {
     const sv = SEV3[t];
-    return `<tr><td class="${sv.cls}"><b>${fmtN(K.key)}${sv.mark}</b></td><td>${sv.zh}</td><td class="nt">${sv.semi.map((x, i) => fmtN(spellTone(K.key, sv.steps[i], x))).join(' ')}</td><td class="small nw">${sv.A.pts.map(p => p.r).join(' ')}</td></tr>`;
+    return `<tr><td class="${sv.cls}"><b>${fmtN(K.key)}${sv.mark}</b></td><td class="nw">${sv.zh}</td><td class="nt nw">${sv.semi.map((x, i) => fmtN(spellTone(K.key, sv.steps[i], x))).join(' ')}</td><td class="small nw">${sv.A.pts.map(p => p.r).join(' ')}</td></tr>`;
   }).join('');
   return `
   <h2>三指七和弦</h2>
