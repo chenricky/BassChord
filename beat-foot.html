@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>腳尖節拍器 Beat Foot</title>
+<meta name="description" content="用腳尖上下擺動練習正拍與反拍的節拍器">
+<style>
+:root{--bg:#14161a;--text:#ededed;--text2:#a3a3a3;--muted:#8a8a8a;--border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.3);--accent-bg:#0c2c4c;--accent-text:#85b7eb;--accent-border:#378add;--control:#262626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:16px 16px 32px}
+h1{font-size:20px;font-weight:500;margin:4px 0 8px;text-align:center}
+svg{display:block;width:100%;height:auto}
+.bt{flex:1;display:flex;gap:2px}
+.sl{flex:1;text-align:center;padding:6px 0 5px;border-radius:6px;font-size:14px;color:var(--text2);border:1px solid var(--border)}
+.sl.dn{color:var(--text);font-weight:500}
+.sl.on{background:var(--accent-bg);color:var(--accent-text);border-color:var(--accent-border)}
+.hit{display:block;width:9px;height:9px;border-radius:50%;margin:4px auto 0;background:transparent}
+.hit.y{background:#D4537E}
+.row{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:15px;color:var(--text2)}
+.row .lb{min-width:44px}
+select,button{font:inherit;color:var(--text);background:var(--control);border:1px solid var(--border-strong);border-radius:8px}
+select{flex:1;height:40px;padding:0 8px}
+input[type=range]{flex:1;accent-color:#378ADD}
+button{width:100%;height:50px;font-size:17px;cursor:pointer}
+button:active{transform:scale(.98)}
+.cd{fill:var(--text);font-size:56px;font-weight:500}
+.ax{fill:var(--text2);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>腳尖節拍器</h1>
+<svg viewBox="0 0 340 170" role="img" aria-label="穿運動鞋的腳尖動畫">
+<line x1="20" y1="162" x2="275" y2="162" stroke="var(--border-strong)" stroke-width="1.5"/>
+<g id="foot">
+<path d="M84 161 L252 161 Q266 161 263 150 L84 149 Q79 155 84 161 Z" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="1.2"/>
+<line x1="90" y1="156" x2="255" y2="156" stroke="#B3B3B3" stroke-width="1" stroke-dasharray="4 3"/>
+<path d="M86 149 L86 114 Q88 103 102 102 L126 102 Q132 116 150 120 L212 126 Q256 132 262 149 Z" fill="#378ADD" stroke="#0C447C" stroke-width="1.2"/>
+<path d="M222 149 Q222 131 238 130 Q258 135 262 149 Z" fill="#85B7EB" stroke="#0C447C" stroke-width="1"/>
+<path d="M86 114 L86 142 L97 142 L97 104 Q88 106 86 114 Z" fill="#0C447C"/>
+<path d="M112 143 Q160 124 214 139" fill="none" stroke="#E6F1FB" stroke-width="3" stroke-linecap="round"/>
+<path d="M120 136 Q160 120 200 130" fill="none" stroke="#E6F1FB" stroke-width="2" stroke-linecap="round"/>
+<path d="M128 102 Q134 114 150 119 L206 125" fill="none" stroke="#0C447C" stroke-width="1"/>
+<g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
+<line x1="136" y1="108" x2="146" y2="118"/><line x1="146" y1="108" x2="138" y2="118"/>
+<line x1="156" y1="113" x2="166" y2="122"/><line x1="166" y1="113" x2="158" y2="122"/>
+<line x1="176" y1="117" x2="186" y2="125"/><line x1="186" y1="117" x2="178" y2="125"/>
+</g>
+</g>
+<rect x="90" y="16" width="32" height="80" rx="10" fill="#F5C4B3" stroke="#993C1D" stroke-width="1"/>
+<rect x="86" y="84" width="40" height="24" rx="5" fill="#FFFFFF" stroke="#B3B3B3" stroke-width="1"/>
+<line x1="88" y1="91" x2="124" y2="91" stroke="#D85A30" stroke-width="2"/>
+<line x1="88" y1="96" x2="124" y2="96" stroke="#D85A30" stroke-width="2"/>
+<text id="cd" class="cd" x="215" y="80" text-anchor="middle"></text>
+<line x1="300" y1="30" x2="300" y2="160" stroke="var(--border-strong)" stroke-width="2"/>
+<circle id="dot" cx="300" cy="30" r="9" fill="#378ADD"/>
+<text class="ax" x="314" y="34">反</text>
+<text class="ax" x="314" y="164">正</text>
+</svg>
+<div id="grid" style="display:flex;gap:6px;margin:10px 0 4px"></div>
+<div id="leg" style="font-size:13px;color:var(--muted);margin:0 2px 4px"></div>
+<div class="row"><span class="lb">節奏</span><select id="pat">
+<optgroup label="基本練習">
+<option value="none">只有腳</option>
+<option value="p1">① 四分音符（手腳同時）</option>
+<option value="p8" selected>連續八分音符（正拍、反拍都彈）</option>
+<option value="p2">② 休止＋八分（腳先踩、手後彈）</option>
+<option value="p3">③ 小練習</option>
+</optgroup>
+<optgroup label="水果節奏">
+<option value="grape">Grape 葡萄｜四分</option>
+<option value="lemon">Lemon 檸檬｜兩個八分</option>
+<option value="banana">Banana 香蕉｜三連音</option>
+<option value="watermelon">Watermelon 西瓜｜四個十六分</option>
+<option value="orange">Orange 柳橙｜十六分＋附點八分</option>
+<option value="mango">Mango 芒果｜附點八分＋十六分</option>
+<option value="blueberry">Blueberry 藍莓｜八分＋兩個十六分</option>
+<option value="coconut">Coconut 椰子｜兩個十六分＋八分</option>
+</optgroup>
+</select></div>
+<div class="row"><span class="lb">BPM</span><input type="range" id="bpm" min="30" max="140" step="1" value="60"><span id="bpmo" style="min-width:34px;color:var(--text);font-weight:500">60</span></div>
+<div class="row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="offs" checked>反拍提示音</label></div>
+<button id="go">▶ 開始</button>
+</main>
+<script>
+const R=(g,a)=>({g,h:[a,a,a,a]});
+const P={none:R(2,[]),p1:R(2,[0]),p8:R(2,[0,1]),p2:R(2,[1]),p3:{g:2,h:[[0,1],[1],[0,1],[1]]},
+grape:R(2,[0]),lemon:R(2,[0,1]),banana:R(3,[0,1,2]),watermelon:R(4,[0,1,2,3]),orange:R(4,[0,1]),mango:R(4,[0,3]),blueberry:R(4,[0,2,3]),coconut:R(4,[0,1,2])};
+const SUB={2:['','&'],3:['','trip','let'],4:['','e','&','a']};
+const LEG={2:'數字＝正拍（腳踩到底），&＝反拍（腳回到頂）',3:'三連音：一次上下平均分三份，trip 在往上途中，let 在往下途中',4:'數字＝踩到底，e＝往上一半，&＝回到頂，a＝往下一半'};
+const $=id=>document.getElementById(id);
+const gridEl=$('grid'),leg=$('leg'),pat=$('pat'),bpmEl=$('bpm'),bpmo=$('bpmo'),offs=$('offs'),go=$('go'),foot=$('foot'),dot=$('dot'),cd=$('cd');
+let slots=[];
+function draw(){const p=P[pat.value];gridEl.innerHTML='';slots=[];
+p.h.forEach((hits,b)=>{const bt=document.createElement('div');bt.className='bt';slots[b]=[];
+for(let s=0;s<p.g;s++){const d=document.createElement('div');d.className='sl'+(s===0?' dn':'');d.innerHTML=(s===0?(b+1):SUB[p.g][s])+'<span class="hit'+(hits.includes(s)?' y':'')+'"></span>';bt.appendChild(d);slots[b].push(d)}
+gridEl.appendChild(bt)});leg.textContent=LEG[p.g]}
+draw();pat.onchange=draw;
+const CD=4;
+let ctx=null,playing=false,t0=0,beat=1,nextBeat=0,timer=null,raf=null,cdEnd=0;
+function tone(t,f,dur,vol,type){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+0.02)}
+function noise(t,vol){const b=ctx.createBuffer(1,ctx.sampleRate*0.05,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();f.type='bandpass';f.frequency.value=1800;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(ctx.destination);s.start(t)}
+function schedule(){while(t0+nextBeat*beat<ctx.currentTime+0.15){const t=t0+nextBeat*beat,k=nextBeat%4,p=P[pat.value];
+tone(t,k===0?150:110,0.12,0.9);if(offs.checked)tone(t+beat/2,1500,0.04,0.25,'triangle');
+p.h[k].forEach(s=>noise(t+s/p.g*beat,1.2));nextBeat++}}
+function setFoot(h){foot.setAttribute('transform','rotate('+(-22*h)+' 88 161)');dot.setAttribute('cy',160-130*h)}
+function clear(){slots.flat().forEach(s=>s.classList.remove('on'))}
+function frame(){const now=ctx.currentTime;
+if(now<cdEnd){cd.textContent=Math.max(1,Math.ceil(cdEnd-now));setFoot(1);clear();raf=requestAnimationFrame(frame);return}
+cd.textContent='';
+const p=(now-t0)/beat;const f=p-Math.floor(p);setFoot(1-Math.abs(1-2*f));
+if(p<0){clear()}else{const g=P[pat.value].g,gi=Math.floor(p*g+0.08),b=Math.floor(gi/g)%4,s=gi%g;clear();if(slots[b]&&slots[b][s])slots[b][s].classList.add('on')}
+raf=requestAnimationFrame(frame)}
+function start(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();beat=60/+bpmEl.value;
+const cs=ctx.currentTime+0.15;cdEnd=cs+CD;for(let i=0;i<CD;i++)tone(cs+i,i===0?1000:800,0.08,0.35,'square');
+t0=cdEnd+beat/2;nextBeat=0;playing=true;timer=setInterval(schedule,25);frame();go.textContent='■ 停止'}
+function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);if(ctx)ctx.suspend();setFoot(1);cd.textContent='';clear();go.textContent='▶ 開始'}
+go.onclick=()=>playing?stop():start();
+bpmEl.oninput=()=>{bpmo.textContent=bpmEl.value;const nb=60/+bpmEl.value;if(playing){const now=ctx.currentTime;if(now<cdEnd){beat=nb;t0=cdEnd+beat/2}else{const p=(now-t0)/beat;beat=nb;t0=now-p*beat;nextBeat=Math.ceil(p)}}else beat=nb};
+setFoot(1);
+</script>
+</body>
+</html>

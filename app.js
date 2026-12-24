@@ -1371,7 +1371,14 @@ function viewRelMinor() {
   </div>`;
 }
 
-const VIEWS = { relm: viewRelMinor, game: viewGame, dist: viewDist, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
+/* ================= 腳尖節拍器（beat-foot） ================= */
+// 本體是獨立的 beat-foot.html（來自 github.com/chenricky/beat-foot，只把配色固定成深色），這裡用 iframe 嵌進來。
+function viewFoot() {
+  return `<h2>腳尖節拍</h2>
+  <p class="sub">用腳尖等速上下擺動來練習拍子：腳尖抬起＝起點，正拍踩到底，反拍抬回最高點。按開始後有 4 秒倒數。</p>
+  <div class="footframe"><iframe id="footFrame" src="beat-foot.html" title="腳尖節拍器 Beat Foot" allow="autoplay"></iframe></div>`;
+}
+const VIEWS = { foot: viewFoot, relm: viewRelMinor, game: viewGame, dist: viewDist, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
 const $ = s => document.querySelector(s);
 
 function render() {
@@ -1387,6 +1394,13 @@ function render() {
   if (state.tab === 'game' && !isMobileDevice()) {      // 電腦：iframe 載入後把鍵盤焦點交給遊戲
     const fr = $('#gameFrame');
     if (fr) fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch { /* 略過 */ } });
+  }
+  if (state.tab === 'foot') {                           // iframe 高度跟著內容走，避免出現內層捲軸
+    const ff = $('#footFrame');
+    if (ff) {
+      const fit = () => { try { ff.style.height = ff.contentDocument.documentElement.scrollHeight + 'px'; } catch { /* 略過 */ } };
+      ff.addEventListener('load', () => { fit(); setTimeout(fit, 300); });
+    }
   }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
 }
