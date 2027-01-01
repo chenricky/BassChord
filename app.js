@@ -1281,6 +1281,26 @@ function viewDist() {
   <div class="card"><table class="dall">${all}</table></div>`;
 }
 
+/* ================= 音程：從根音找各度音（不標距離） ================= */
+// 和「距離」分頁的距離表同一個排法，但只寫音程，不寫座標；3、5、7 度（含降音）固定上色。
+function viewIntervals() {
+  const rows = [['下二弦', 2], ['下一弦', 1], ['同一條弦', 0]];
+  const body = rows.map(([name, r]) => `<tr><th class="rowh">${name}</th>${[-2, -1, 0, 1, 2, 3, 4].map(f => {
+    const sem = 5 * r + f;
+    if (sem < 0) return '<td class="dcell none">·</td>';
+    const n = IVL[sem], cls = /^(R|♭?[357])$/.test(n) ? ` use ${ptCls7(n)}${n[0] === '♭' ? ' flat' : ''}` : '';
+    return `<td class="dcell${cls}"><b>${n}</b></td>`;
+  }).join('')}</tr>`).join('');
+  return `
+  <h2>音程：從根音找各度音</h2>
+  <p class="sub">先找到根音 <b class="qM">R</b>，再看 3 度、5 度、7 度和其他音在它的哪個方向。根音換到別的位置，整張圖跟著平移，關係不變。</p>
+  <div class="card"><table class="dtable ivltable">
+    <tr><th></th><th colspan="3" class="axis">← 琴頭</th><th colspan="4" class="axis r">琴橋 →</th></tr>${body}</table>
+    <div class="ivlkey small"><span><i class="root"></i>根音</span><span><i class="t3"></i>3 度</span><span><i class="t5"></i>5 度</span><span><i class="t7"></i>7 度</span><span>底色較暗＝降半音（♭）</span></div>
+  </div>
+  <p class="small">E 弦在最下面，所以「下一弦」畫在同一條弦的上面。同一個音出現兩次，代表有兩個位置可以彈。</p>`;
+}
+
 /* ================= Game（Little Green Man） ================= */
 // 遊戲本體是獨立的 game.html（原樣放進來），這裡只負責偵測裝置、用 iframe 開啟：
 //  電腦：直接嵌在頁面裡，用鍵盤玩；手機／平板：開全螢幕、盡量鎖橫向，遊戲裡有左右兩個虛擬輪盤。
@@ -1446,7 +1466,7 @@ function viewFoot() {
   <p class="sub">用腳尖等速上下擺動來練習拍子：腳尖抬起＝起點，正拍踩到底，反拍抬回最高點。按開始後有 4 秒倒數。</p>
   <div class="footframe"><iframe id="footFrame" src="beat-foot.html" title="腳尖節拍器 Beat Foot" allow="autoplay"></iframe></div>`;
 }
-const VIEWS = { sev3: viewSev3, foot: viewFoot, relm: viewRelMinor, game: viewGame, dist: viewDist, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
+const VIEWS = { sev3: viewSev3, foot: viewFoot, relm: viewRelMinor, game: viewGame, dist: viewDist, ivl: viewIntervals, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
 const $ = s => document.querySelector(s);
 
 function render() {
