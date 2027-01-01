@@ -372,14 +372,19 @@ select{border-radius:10px}
 @media (max-width:560px){main{padding:16px 12px 40px}.card{padding:14px}.tri td{padding:10px 4px}.tri th{padding:6px 4px}.nt{letter-spacing:.02em}}
 .nw{white-space:nowrap}
 
-/* 音程：只有音名的距離表 */
-.ivltable{table-layout:fixed}
-.ivltable tr:first-child th:first-child{width:84px}
-.ivltable .dcell{height:64px;min-width:0;padding:4px 0}
-.ivltable .dcell b{font-size:20px;white-space:nowrap}
-.ivltable .flat{color:var(--text)}
-.ivltable .flat.t3{background:rgba(91,155,240,.28)}.ivltable .flat.t5{background:rgba(76,195,138,.28)}.ivltable .flat.t7{background:rgba(199,146,234,.28)}
+/* 音程：貝斯 4 根弦的指板，td 是琴格，::before 是弦 */
+.ivltable{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
+.ivltable tr:first-child th:first-child{width:64px}
+.ivltable th{color:var(--dim);font-weight:500;font-size:14px;text-align:left;padding:6px 4px;white-space:nowrap}
+.ivltable th.axis{font-size:12px}.ivltable th.axis.r{text-align:right}
+.ivltable th.rowh.on{color:var(--M);font-weight:700}
+.ivltable td{position:relative;height:58px;padding:0;border-left:2px solid #4a525e;border-right:2px solid #4a525e}
+.ivltable td::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--w);margin-top:calc(var(--w) / -2);background:#8d96a3}
+.ivltable b{position:relative;display:inline-block;width:52px;max-width:calc(100% - 4px);line-height:36px;border-radius:18px;background:#323842;color:var(--text);font-size:18px;white-space:nowrap}
+.ivltable b.root,.ivlkey .root{background:var(--M)}.ivltable b.t3,.ivlkey .t3{background:var(--m)}.ivltable b.t5,.ivlkey .t5{background:var(--ok)}.ivltable b.t7,.ivlkey .t7{background:#c792ea}
+.ivltable b.root,.ivltable b.t3,.ivltable b.t5,.ivltable b.t7{color:#14161a}
+.ivltable b.flat{color:var(--text)}
+.ivltable b.flat.t3{background:#2b4468}.ivltable b.flat.t5{background:#28553f}.ivltable b.flat.t7{background:#58436b}
 .ivlkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
 .ivlkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.ivlkey .root{background:var(--M)}.ivlkey .t3{background:var(--m)}.ivlkey .t5{background:var(--ok)}.ivlkey .t7{background:#c792ea}
-@media (max-width:560px){.ivltable tr:first-child th:first-child{width:54px}.ivltable th.rowh{font-size:12px;padding:0}.ivltable .dcell{height:50px}.ivltable .dcell b{font-size:13px;letter-spacing:-.02em}}
+@media (max-width:560px){.ivltable tr:first-child th:first-child{width:42px}.ivltable th.rowh{font-size:12px;padding:0}.ivltable td{height:48px}.ivltable b{font-size:12px;line-height:30px;border-radius:10px;letter-spacing:-.04em}}

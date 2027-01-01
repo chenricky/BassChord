@@ -88,6 +88,7 @@ const state = {
   tab: store.get('tab', 'pitch'),
   lesson: store.get('lesson', 1),
   distKey: store.get('distk', 'maj7'),
+  ivlRoot: { ivl: store.get('ivlroot', 0), givl: store.get('givlroot', 0) },   // 音程：根音所在的弦（0＝最低的 E 弦）
   key: store.get('key', 'C'),
   deg: 0,
   cover: { notes: false, mn: false, q: false },
@@ -1282,23 +1283,34 @@ function viewDist() {
 }
 
 /* ================= 音程：從根音找各度音（不標距離） ================= */
-// 和「距離」分頁的距離表同一個排法，但只寫音程，不寫座標；3、5、7 度（含降音）固定上色。
+// 貝斯 4 根弦、吉他 6 根弦共用同一個畫法：最粗的弦在最下面，和 TAB 譜同方向，根音可以放在任一條弦。
+// open＝每條空弦比最低弦高幾個半音。吉他的 G→B 弦只差 4 個半音（其他相鄰兩弦差 5 個）。
+// 只寫音程，不寫座標；3、5、7 度（含降音）固定上色。根音以下的音用模 12 換算成同名音程。
+const ivlName = sem => (sem === 13 || sem === 14 || sem === 0 ? IVL[sem] : sem % 12 === 0 ? '八度' : IVL[((sem % 12) + 12) % 12]);
+const IVL_INST = {
+  ivl: { zh: '貝斯', title: '音程：從根音找各度音', names: ['E 弦', 'A 弦', 'D 弦', 'G 弦'], open: [0, 5, 10, 15], key: 'ivlroot',
+    note: '四條橫線是貝斯的 4 根弦，最粗的 E 弦在最下面；直線是琴格。' },
+  givl: { zh: '吉他', title: '吉他音程：從根音找各度音', names: ['6 弦 E', '5 弦 A', '4 弦 D', '3 弦 G', '2 弦 B', '1 弦 E'], open: [0, 5, 10, 15, 19, 24], key: 'givlroot',
+    note: '六條橫線是吉他的 6 根弦（標準調弦），最粗的 6 弦在最下面；直線是琴格。3 弦（G）到 2 弦（B）比其他相鄰兩弦少差一個半音，所以從 3 弦往 2 弦找音時，位置要往琴橋多移一格。' },
+};
 function viewIntervals() {
-  const rows = [['下二弦', 2], ['下一弦', 1], ['同一條弦', 0]];
-  const body = rows.map(([name, r]) => `<tr><th class="rowh">${name}</th>${[-2, -1, 0, 1, 2, 3, 4].map(f => {
-    const sem = 5 * r + f;
-    if (sem < 0) return '<td class="dcell none">·</td>';
-    const n = IVL[sem], cls = /^(R|♭?[357])$/.test(n) ? ` use ${ptCls7(n)}${n[0] === '♭' ? ' flat' : ''}` : '';
-    return `<td class="dcell${cls}"><b>${n}</b></td>`;
+  const inst = IVL_INST[state.tab], root = state.ivlRoot[state.tab], { names, open } = inst;
+  const chips = names.map((n, s) => `<button class="chip ${s === root ? 'on' : ''}" data-act="ivlroot" data-s="${s}">${n}</button>`).join('');
+  const body = names.map((_, s) => s).reverse().map(s => `<tr style="--w:${(4 - 3 * s / (names.length - 1)).toFixed(1)}px"><th class="rowh${s === root ? ' on' : ''}">${names[s]}</th>${[-2, -1, 0, 1, 2, 3, 4].map(f => {
+    const n = ivlName(open[s] - open[root] + f);
+    const cls = /^(R|♭?[357])$/.test(n) ? `${ptCls7(n)}${n[0] === '♭' ? ' flat' : ''}` : '';
+    return `<td><b class="${cls}">${n}</b></td>`;
   }).join('')}</tr>`).join('');
   return `
-  <h2>音程：從根音找各度音</h2>
-  <p class="sub">先找到根音 <b class="qM">R</b>，再看 3 度、5 度、7 度和其他音在它的哪個方向。根音換到別的位置，整張圖跟著平移，關係不變。</p>
-  <div class="card"><table class="dtable ivltable">
+  <h2>${inst.title}</h2>
+  <p class="sub">先找到根音 <b class="qM">R</b>，再看 3 度、5 度、7 度和其他音在它的哪個方向。根音在同一條弦上左右移動時，整張圖跟著平移，關係不變。</p>
+  <div class="small">根音在哪一條弦</div>
+  <div class="chips">${chips}</div>
+  <div class="card"><table class="ivltable" aria-label="${inst.zh}指板上的音程，根音在 ${names[root]}">
     <tr><th></th><th colspan="3" class="axis">← 琴頭</th><th colspan="4" class="axis r">琴橋 →</th></tr>${body}</table>
     <div class="ivlkey small"><span><i class="root"></i>根音</span><span><i class="t3"></i>3 度</span><span><i class="t5"></i>5 度</span><span><i class="t7"></i>7 度</span><span>底色較暗＝降半音（♭）</span></div>
   </div>
-  <p class="small">E 弦在最下面，所以「下一弦」畫在同一條弦的上面。同一個音出現兩次，代表有兩個位置可以彈。</p>`;
+  <p class="small">${inst.note}同一個度數出現幾次，代表有幾個位置可以彈（高低八度可能不同）。</p>`;
 }
 
 /* ================= Game（Little Green Man） ================= */
@@ -1466,7 +1478,7 @@ function viewFoot() {
   <p class="sub">用腳尖等速上下擺動來練習拍子：腳尖抬起＝起點，正拍踩到底，反拍抬回最高點。按開始後有 4 秒倒數。</p>
   <div class="footframe"><iframe id="footFrame" src="beat-foot.html" title="腳尖節拍器 Beat Foot" allow="autoplay"></iframe></div>`;
 }
-const VIEWS = { sev3: viewSev3, foot: viewFoot, relm: viewRelMinor, game: viewGame, dist: viewDist, ivl: viewIntervals, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
+const VIEWS = { sev3: viewSev3, foot: viewFoot, relm: viewRelMinor, game: viewGame, dist: viewDist, ivl: viewIntervals, givl: viewIntervals, song7: viewSong, seventh: viewSeventh, hold: viewHold, pitch: viewPitch, chords: viewChords, board: viewBoard, song: viewSong, quiz: viewQuiz, notes: viewNotes };
 const $ = s => document.querySelector(s);
 
 function render() {
@@ -1528,6 +1540,7 @@ function init() {
       else if (act === 'play7') playChord7(K.degrees[state.deg]);
       else if (act === 'gamestart') gameOpenFull();
       else if (act === 'distk') { state.distKey = a.dataset.k; store.set('distk', state.distKey); render(); }
+      else if (act === 'ivlroot') { state.ivlRoot[state.tab] = +a.dataset.s; store.set(IVL_INST[state.tab].key, +a.dataset.s); render(); }
       else if (act === 'lesson') { state.lesson = +a.dataset.n; store.set('lesson', state.lesson); render(); }
       else if (act === 'deg') { state.deg = +a.dataset.i; render(); }
       else if (act === 'toboard') { state.tab = 'board'; store.set('tab', 'board'); window.scrollTo(0, 0); render(); }
