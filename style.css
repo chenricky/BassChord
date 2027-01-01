@@ -371,3 +371,15 @@ select{border-radius:10px}
 .s3card{transition:background .15s,border-color .15s}
 @media (max-width:560px){main{padding:16px 12px 40px}.card{padding:14px}.tri td{padding:10px 4px}.tri th{padding:6px 4px}.nt{letter-spacing:.02em}}
 .nw{white-space:nowrap}
+
+/* 音程：只有音名的距離表 */
+.ivltable{table-layout:fixed}
+.ivltable tr:first-child th:first-child{width:84px}
+.ivltable .dcell{height:64px;min-width:0;padding:4px 0}
+.ivltable .dcell b{font-size:20px;white-space:nowrap}
+.ivltable .flat{color:var(--text)}
+.ivltable .flat.t3{background:rgba(91,155,240,.28)}.ivltable .flat.t5{background:rgba(76,195,138,.28)}.ivltable .flat.t7{background:rgba(199,146,234,.28)}
+.ivlkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
+.ivlkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ivlkey .root{background:var(--M)}.ivlkey .t3{background:var(--m)}.ivlkey .t5{background:var(--ok)}.ivlkey .t7{background:#c792ea}
+@media (max-width:560px){.ivltable tr:first-child th:first-child{width:54px}.ivltable th.rowh{font-size:12px;padding:0}.ivltable .dcell{height:50px}.ivltable .dcell b{font-size:13px;letter-spacing:-.02em}}
